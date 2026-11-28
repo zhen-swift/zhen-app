@@ -24,10 +24,15 @@ extension RootView {
         .accessibilityLabel(String(localized: .network))
         .accessibilityIdentifier("networkPicker")
         if !model.isViewingCurrentNetwork {
+          // Wraps on the width it is given, never `fixedSize(vertical:)`: this sits in the
+          // sidebar's safe-area inset, outside any scroll view, so its height is part of the
+          // column's minimum. Measured at the zero width AppKit asks for, a fixed-height
+          // caption is one character per line, and the window, unable to grow that tall,
+          // pushed the sidebar up past its top the moment another network was picked
+          // (the same trap as `DegradationBanner`'s consequence).
           Text(.networkReadOnly)
             .font(.subheadline)
             .foregroundStyle(.textSecondary)
-            .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("networkReadOnly")
         }
       }
